@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { entitySegments } from "../entities/segments";
-import { CreateDialog } from "../ui/create-dialog";
-import { createActivity } from "./actions";
-import { activityStatuses } from "./fields";
+import { FormDialog } from "../ui/form-dialog";
+import { createActivity, deleteActivity, updateActivity } from "./actions";
+import { activityDateFormat, activityStatuses, isActivityStatus, type ActivityStatus } from "./fields";
 
 export type ActivityEntity = {
   id: string;
@@ -14,13 +14,22 @@ export type ActivityEntity = {
   region: string;
 };
 
+export type Activity = {
+  id: string;
+  entity: ActivityEntity;
+  status: ActivityStatus;
+  segment: string;
+  salesName: string | null;
+  visitDate: string;
+};
+
 export function ActivityCreateDialog({ entities }: { entities: ActivityEntity[] | null }) {
   return (
-    <CreateDialog
+    <FormDialog
       title="Buat aktivitas"
       submitLabel="Simpan aktivitas"
       successMessage="Aktivitas berhasil dibuat."
-      createAction={createActivity}
+      action={createActivity}
       canSubmit={Boolean(entities?.length)}
     >
       {entities?.length ? (
@@ -32,17 +41,60 @@ export function ActivityCreateDialog({ entities }: { entities: ActivityEntity[] 
             : "Daftar entitas gagal dimuat. Muat ulang halaman untuk mencoba lagi."}
         </p>
       )}
-    </CreateDialog>
+    </FormDialog>
   );
 }
 
-function ActivityFormFields({ entities }: { entities: ActivityEntity[] }) {
+export function ActivityRowActions({
+  activity,
+  entities,
+}: {
+  activity: Activity;
+  entities: ActivityEntity[] | null;
+}) {
+  const options = entities?.some((entity) => entity.id === activity.entity.id)
+    ? entities
+    : [activity.entity, ...(entities ?? [])];
+
+  return (
+    <div className="table-row-actions">
+      <FormDialog
+        title="Edit aktivitas"
+        iconTrigger={{ icon: "pencil", label: `Edit aktivitas ${activity.entity.name}` }}
+        submitLabel="Simpan perubahan"
+        successMessage="Tersimpan."
+        action={updateActivity.bind(null, activity.id)}
+      >
+        <ActivityFormFields entities={options} activity={activity} />
+      </FormDialog>
+      <FormDialog
+        title="Hapus aktivitas"
+        iconTrigger={{ icon: "trash", label: `Hapus aktivitas ${activity.entity.name}` }}
+        submitLabel="Hapus aktivitas"
+        action={deleteActivity.bind(null, activity.id)}
+      >
+        <p>
+          Hapus aktivitas untuk <strong>{activity.entity.name}</strong> pada{" "}
+          <time dateTime={activity.visitDate}>{activityDateFormat.format(new Date(activity.visitDate))}</time>?
+        </p>
+      </FormDialog>
+    </div>
+  );
+}
+
+function ActivityFormFields({
+  entities,
+  activity,
+}: {
+  entities: ActivityEntity[];
+  activity?: Activity;
+}) {
   const [fields, setFields] = useState({
-    entityId: "",
-    segment: "",
-    visitDate: "",
-    status: "NOT_VISITED",
-    salesName: "",
+    entityId: activity?.entity.id ?? "",
+    segment: activity?.segment ?? "",
+    visitDate: activity?.visitDate.slice(0, 10) ?? "",
+    status: activity?.status ?? "NOT_VISITED",
+    salesName: activity?.salesName ?? "",
   });
 
   return (
@@ -94,7 +146,10 @@ function ActivityFormFields({ entities }: { entities: ActivityEntity[] }) {
         <select
           name="status"
           value={fields.status}
-          onChange={(event) => setFields({ ...fields, status: event.target.value })}
+          onChange={(event) => {
+            const status = event.target.value;
+            if (isActivityStatus(status)) setFields({ ...fields, status });
+          }}
           required
         >
           {Object.entries(activityStatuses).map(([value, label]) => (

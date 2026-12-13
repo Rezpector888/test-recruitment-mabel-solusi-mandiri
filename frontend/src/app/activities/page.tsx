@@ -6,24 +6,10 @@ import { Suspense } from "react";
 import { backendRequest, getAccessToken } from "@/lib/backend";
 import { entitySegments, isEntitySegment } from "../entities/segments";
 import { ModuleShell } from "../ui/module-shell";
-import { ActivityCreateDialog, type ActivityEntity } from "./activity-create-dialog";
-import { activityStatuses, isActivityStatus, isVisitDate, type ActivityStatus } from "./fields";
+import { ActivityCreateDialog, ActivityRowActions, type Activity, type ActivityEntity } from "./activity-dialogs";
+import { activityDateFormat, activityStatuses, isActivityStatus, isVisitDate } from "./fields";
 
 export const metadata: Metadata = { title: "Aktivitas" };
-
-type Activity = {
-  id: string;
-  entity: { name: string };
-  status: ActivityStatus;
-  segment: string;
-  salesName: string | null;
-  visitDate: string;
-};
-
-const dateFormat = new Intl.DateTimeFormat("id-ID", {
-  dateStyle: "medium",
-  timeZone: "Asia/Jakarta",
-});
 
 export default function ActivitiesPage({ searchParams }: PageProps<"/activities">) {
   return (
@@ -124,14 +110,16 @@ async function ActivityDirectory({ searchParams }: Pick<PageProps<"/activities">
                 <th scope="col">Entitas</th>
                 <th scope="col">Status</th>
                 <th scope="col">Segmen</th>
+                <th scope="col">Wilayah</th>
                 <th scope="col">Tanggal kunjungan</th>
                 <th scope="col">Nama sales</th>
+                <th scope="col" className="table-action">Aksi</th>
               </tr>
             </thead>
             <tbody>
               {activities.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="empty-state">
+                  <td colSpan={7} className="empty-state">
                     {query ? "Tidak ada aktivitas yang cocok dengan filter." : "Belum ada aktivitas."}
                   </td>
                 </tr>
@@ -141,10 +129,14 @@ async function ActivityDirectory({ searchParams }: Pick<PageProps<"/activities">
                   <td>{activity.entity.name}</td>
                   <td>{activityStatuses[activity.status]}</td>
                   <td>{activity.segment}</td>
+                  <td>{activity.entity.region}</td>
                   <td>
-                    <time dateTime={activity.visitDate}>{dateFormat.format(new Date(activity.visitDate))}</time>
+                    <time dateTime={activity.visitDate}>{activityDateFormat.format(new Date(activity.visitDate))}</time>
                   </td>
                   <td>{activity.salesName || "—"}</td>
+                  <td className="table-action">
+                    <ActivityRowActions activity={activity} entities={entities} />
+                  </td>
                 </tr>
               ))}
             </tbody>

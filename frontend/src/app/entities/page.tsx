@@ -5,19 +5,10 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { backendRequest, getAccessToken } from "@/lib/backend";
 import { ModuleShell } from "../ui/module-shell";
-import { EntityCreateDialog } from "./entity-create-dialog";
+import { EntityCreateDialog, EntityRowActions, type Entity } from "./entity-dialogs";
 import { entitySegments, isEntitySegment } from "./segments";
 
 export const metadata: Metadata = { title: "Entitas" };
-
-export type Entity = {
-  id: string;
-  name: string;
-  type: string;
-  segment: string;
-  region: string;
-  isMaster: boolean;
-};
 
 export default function EntitiesPage({ searchParams }: PageProps<"/entities">) {
   return (
@@ -87,12 +78,13 @@ async function EntityDirectory({ searchParams }: Pick<PageProps<"/entities">, "s
                 <th scope="col">Segment</th>
                 <th scope="col">Region</th>
                 <th scope="col">Is Master</th>
+                <th scope="col" className="table-action">Aksi</th>
               </tr>
             </thead>
             <tbody>
               {entities.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="empty-state">
+                  <td colSpan={6} className="empty-state">
                     {query ? "Tidak ada entitas yang cocok dengan filter." : "Belum ada entitas."}
                   </td>
                 </tr>
@@ -104,6 +96,9 @@ async function EntityDirectory({ searchParams }: Pick<PageProps<"/entities">, "s
                   <td className="entity-segment">{entity.segment}</td>
                   <td className="entity-region">{entity.region}</td>
                   <td className="entity-is-master">{entity.isMaster ? "true" : "false"}</td>
+                  <td className="table-action">
+                    <EntityRowActions entity={entity} />
+                  </td>
                 </tr>
               ))}
             </tbody>

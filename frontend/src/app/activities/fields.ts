@@ -5,6 +5,11 @@ export const activityStatuses = {
 
 export type ActivityStatus = keyof typeof activityStatuses;
 
+export const activityDateFormat = new Intl.DateTimeFormat("id-ID", {
+  dateStyle: "medium",
+  timeZone: "Asia/Jakarta",
+});
+
 export function isActivityStatus(value: unknown): value is ActivityStatus {
   return typeof value === "string" && Object.hasOwn(activityStatuses, value);
 }
