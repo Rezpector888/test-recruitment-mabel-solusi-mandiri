@@ -52,6 +52,27 @@ npm run start:dev
 
 Backend berjalan di `http://127.0.0.1:4000`. Untuk mengisi database lokal baru dengan akun demo dan data awal entitas, jalankan `npm run db:seed` dari `backend/` setelah migrasi dan pembuatan Prisma Client.
 
+```bash
+npm run db:seed
+```
+
+Setelah proses seeding selesai, gunakan akun berikut:
+
+| Credential | Value |
+| --- | --- |
+| Email | admin@example.com |
+| Password | admin123 |
+| Login URL | http://localhost:3001/login |
+
+Email akun demo dapat disesuaikan melalui
+environment variable `DEMO_EMAIL`.
+
+Akun demo hanya digunakan untuk pengujian
+aplikasi secara lokal, bukan untuk production.
+
+Access token berlaku selama 15 menit.
+Silakan login kembali apabila token kedaluwarsa.
+
 ### Frontend
 
 Buka terminal kedua dari root repositori.
