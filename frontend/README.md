@@ -1,24 +1,16 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Visit Flow
 
-## Getting Started
+## Menjalankan aplikasi
 
-First, run the development server:
+Jalankan backend NestJS dari folder `../backend` dengan `npm run start:dev`. Frontend menghubungi backend di `http://127.0.0.1:3000` secara default. Atur `BACKEND_URL` di `.env.local` jika backend menggunakan alamat lain.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+Jalankan frontend dari folder ini di port 3001.
+
+```sh
+npm run dev -- --port 3001
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Buka [http://localhost:3001](http://localhost:3001), pilih **Daftar**, lalu masuk untuk membuka tabel **Daftar pengguna**.
 
 ## Learn More
 
