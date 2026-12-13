@@ -1,0 +1,63 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum Segment {
+  B2G
+  B2B
+}
+
+enum ActivityStatus {
+  NOT_VISITED
+  VISITED
+}
+
+model Entity {
+  id         String     @id @default(cuid())
+  name       String
+  type       String
+  segment    Segment
+  region     String
+  /// False for entities available only through visit history.
+  isMaster   Boolean    @default(true) @map("is_master")
+  createdAt  DateTime   @default(now()) @map("created_at")
+  updatedAt  DateTime   @updatedAt @map("updated_at")
+  activities Activity[]
+
+  @@unique([name, type, segment, region])
+  @@index([isMaster, segment])
+  @@map("entities")
+}
+
+model Activity {
+  id        String         @id @default(cuid())
+  entityId  String         @map("entity_id")
+  entity    Entity         @relation(fields: [entityId], references: [id], onDelete: Cascade)
+  segment   Segment
+  /// Store the scheduled calendar date at midnight UTC.
+  visitDate DateTime       @map("visit_date")
+  status    ActivityStatus @default(NOT_VISITED)
+  salesName String?        @map("sales_name")
+  createdAt DateTime       @default(now()) @map("created_at")
+  updatedAt DateTime       @updatedAt @map("updated_at")
+
+  @@index([entityId])
+  @@index([segment, status, visitDate])
+  @@index([visitDate])
+  @@map("activity")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("users")
+}
